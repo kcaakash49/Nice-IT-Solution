@@ -1,104 +1,123 @@
-import { motion, Variants } from "framer-motion";
-import { useSafeInViewHook } from "../hooks/useSafeInViewHook"; // Adjust path as needed
-import { products } from "../utils/intex";
+import { Check, Search, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
+import { productCategories, type Product } from "../content/products";
+import { contactPath } from "../content/site";
 
-const containerVariants: Variants = {
-  hidden: {},
-  visible: {
-    transition: {
-      staggerChildren: 0.14,
-      delayChildren: 0.1,
-    },
-  },
-};
+const allProducts = "All products";
+const filters = [allProducts, ...productCategories];
 
-const cardVariants: Variants = {
-  hidden: { opacity: 0, y: 60, scale: 0.97 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    scale: 1,
-    transition: {
-      type: "spring",
-      stiffness: 130,
-      damping: 18,
-    },
-  },
-};
+function normalizeSearch(value: string) {
+  return value.toLowerCase().replace(/[^a-z0-9+]+/g, " ").trim();
+}
 
-export default function FTTHProductsSection() {
-  // Separate refs for header and grid
-  const { ref: headerRef, inView: headerInView } = useSafeInViewHook({ threshold: 0.3 });
-  const { ref: gridRef, inView: gridInView } = useSafeInViewHook({ threshold: 0.15 });
+export default function ProductCatalog({ products }: { products: readonly Product[] }) {
+  const [params] = useSearchParams();
+  const { pathname, hash } = useLocation();
+  const navigate = useNavigate();
+  const [query, setQuery] = useState("");
+  const dialog = useRef<HTMLDialogElement>(null);
+  const category = filters.find((filter) => filter === params.get("category")) ?? allProducts;
+  const selected = products.find(({ id }) => id === params.get("product"));
+  const terms = normalizeSearch(query).split(" ").filter(Boolean);
+  const matches = products.filter((product) => {
+    if (category !== allProducts && category !== product.category) return false;
+    const text = normalizeSearch([product.title, product.description, product.category, ...product.keywords].join(" "));
+    return terms.every((term) => text.includes(term));
+  });
+
+  useEffect(() => {
+    const modal = dialog.current;
+    if (selected && modal && !modal.open) modal.showModal();
+    if (!selected && modal?.open) modal.close();
+  }, [selected]);
+
+  function setCategory(filter: string) {
+    const next = new URLSearchParams(params);
+    next.set("catalog", "ftth");
+    if (filter === allProducts) next.delete("category");
+    else next.set("category", filter);
+    void navigate({ pathname, hash, search: next.toString() }, { replace: true, preventScrollReset: true });
+  }
+
+  function setProduct(product: Product | undefined) {
+    const next = new URLSearchParams(params);
+    next.set("catalog", "ftth");
+    if (product) next.set("product", product.id);
+    else next.delete("product");
+    void navigate({ pathname, hash, search: next.toString() }, { replace: !product, preventScrollReset: true });
+  }
 
   return (
-    <section className="py-10 px-6 bg-white dark:bg-gray-900">
-      <div className="max-w-7xl mx-auto flex flex-col gap-10">
-        
-        {/* Header */}
-        <motion.div
-          ref={headerRef}
-          className="flex flex-col md:flex-row md:items-center justify-between gap-4"
-          initial={{ opacity: 0, y: 20 }}
-          animate={headerInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6, ease: "easeOut" }}
-        >
-          <div>
-            <h2 className="text-3xl font-bold text-indigo-600 mb-1">FTTH Products</h2>
-            <p className="text-gray-700 dark:text-gray-300">
-              Quality components to build and scale your fiber-based network infrastructure.
-            </p>
-          </div>
-        </motion.div>
-
-        {/* Product cards grid */}
-        <motion.div
-          ref={gridRef}
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"
-          variants={containerVariants}
-          initial="hidden"
-          animate={gridInView ? "visible" : "hidden"}
-        >
-          {products.map((prod) => (
-            <motion.div
-              key={prod.id}
-              className="flex flex-col bg-gray-50 dark:bg-gray-800 rounded-2xl shadow-lg overflow-hidden group"
-              variants={cardVariants}
-              whileHover={{ y: -6, scale: 1.02 }}
-              transition={{ type: "spring", stiffness: 220, damping: 20 }}
-            >
-              <div className="h-52 w-full overflow-hidden flex-shrink-0">
-                <motion.img
-                  src={prod.imageUrl}
-                  alt={prod.title}
-                  className="w-full h-full object-cover"
-                  loading="lazy"
-                  whileHover={{ scale: 1.05 }}
-                  transition={{ duration: 0.4, ease: "easeOut" }}
-                />
-              </div>
-              <div className="p-5 flex flex-col flex-grow">
-                <motion.h3
-                  className="text-xl font-semibold text-gray-900 dark:text-white mb-2"
-                  initial={{ opacity: 0, y: 6 }}
-                  animate={gridInView ? { opacity: 1, y: 0 } : {}}
-                  transition={{ delay: 0.2, duration: 0.4 }}
-                >
-                  {prod.title}
-                </motion.h3>
-                <motion.p
-                  className="text-sm flex-grow text-gray-600 dark:text-gray-300"
-                  initial={{ opacity: 0 }}
-                  animate={gridInView ? { opacity: 1 } : {}}
-                  transition={{ delay: 0.35, duration: 0.4 }}
-                >
-                  {prod.description}
-                </motion.p>
-              </div>
-            </motion.div>
-          ))}
-        </motion.div>
+    <section className="shell content-section catalog-section" id="products" aria-labelledby="products-title">
+      <div className="section-heading" data-reveal="left">
+        <h2 id="products-title">FTTH product catalog.</h2>
+        <p>Search by product name or a term like GPON, SC/APC or drop cable. Request a quote to confirm models, stock and lead times.</p>
       </div>
+      <div className="catalog-toolbar" data-reveal="up">
+        <label className="catalog-search">
+          <Search size={20} aria-hidden="true" />
+          <span className="sr-only">Search products</span>
+          <input type="search" placeholder="Search the product catalog" value={query} onChange={(event) => setQuery(event.target.value)} />
+        </label>
+        <div className="catalog-filters" role="group" aria-label="Filter by product category">
+          {filters.map((filter) => (
+            <button className="filter-button" type="button" key={filter} aria-pressed={category === filter} onClick={() => setCategory(filter)}>
+              {filter}
+            </button>
+          ))}
+        </div>
+      </div>
+      <p className="catalog-count" role="status">{matches.length} {matches.length === 1 ? "product family" : "product families"}</p>
+      {matches.length ? (
+        <div className="product-grid" data-reveal-group>
+          {matches.map((product) => (
+            <article className="product-card" data-reveal="up" key={product.id}>
+              <div className="product-image"><img src={product.imageUrl} alt="" width={480} height={480} loading="lazy" /></div>
+              <div className="product-copy">
+                <p className="product-category">{product.category}</p>
+                <h3>{product.title}</h3>
+                <p>{product.description}</p>
+                <button className="button button-outline" type="button" onClick={() => setProduct(product)} aria-label={`View details for ${product.title}`}>
+                  View details
+                </button>
+              </div>
+            </article>
+          ))}
+        </div>
+      ) : (
+        <div className="catalog-empty">
+          <h3>No matching products</h3>
+          <button className="button button-outline" type="button" onClick={() => { setQuery(""); setCategory(allProducts); }}>
+            Clear search and filters
+          </button>
+        </div>
+      )}
+      <dialog
+        className="product-dialog"
+        ref={dialog}
+        aria-labelledby="product-dialog-title"
+        onCancel={(event) => { event.preventDefault(); setProduct(undefined); }}
+        onClick={(event) => { if (event.target === event.currentTarget) setProduct(undefined); }}
+      >
+        {selected && (
+          <div className="dialog-inner">
+            <button className="icon-button dialog-close" type="button" onClick={() => setProduct(undefined)} aria-label="Close product details"><X size={21} aria-hidden="true" /></button>
+            <img className="dialog-image" src={selected.imageUrl} alt="" width={480} height={480} />
+            <div className="dialog-copy">
+              <p className="product-category">{selected.category}</p>
+              <h2 id="product-dialog-title">{selected.title}</h2>
+              <p>{selected.description}</p>
+              <h3>Include these details in your inquiry</h3>
+              <ul>
+                {selected.specify.map((item) => <li key={item}><Check size={17} aria-hidden="true" />{item}</li>)}
+              </ul>
+              <p className="catalog-image-note">Illustrative image. Ask us to confirm the exact model.</p>
+              <Link className="button button-primary" to={contactPath(selected.title)}>Request a quote</Link>
+            </div>
+          </div>
+        )}
+      </dialog>
     </section>
   );
 }

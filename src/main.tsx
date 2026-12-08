@@ -2,11 +2,13 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
 
-import { RouterProvider } from 'react-router-dom'
-import { MainRouter } from './router/MainRouter.tsx'
+import { createBrowserRouter, RouterProvider } from 'react-router-dom'
+import { routes } from './router/MainRouter.tsx'
+
+const router = createBrowserRouter(routes)
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <RouterProvider router={MainRouter} />
+    <RouterProvider router={router} />
   </StrictMode>,
 )

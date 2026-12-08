@@ -1,167 +1,78 @@
+import { ChevronUp, Clock3, Mail, MapPin, Phone } from "lucide-react";
+import { FaFacebookF, FaInstagram, FaWhatsapp } from "react-icons/fa";
+import { Link } from "react-router-dom";
+import { business, contactPath, fiberCatalogPath, fiberProcurement, mapUrl, type Division } from "../content/site";
+import { paths } from "../router/paths";
+import { Brand } from "./NavBar";
 
-import { BsTelephone } from "react-icons/bs";
-import {
-  FaInstagram,
-  FaFacebookF,
-  FaWhatsapp,
-  FaEnvelope,
-  FaMapMarkerAlt,
-  FaPhoneAlt,
-  FaClock,
-} from "react-icons/fa";
-
-const social = [
-  {
-    name: "Instagram",
-    href: "https://instagram.com/niceitsolution", // replace with your real page URL
-    icon: FaInstagram,
-  },
-  {
-    name: "WhatsApp",
-    href: "https://wa.me/9779857073266", // e.g. https://wa.me/977981XXXXXXX
-    icon: FaWhatsapp,
-  },
-  {
-    name: "Facebook",
-    href: "https://www.facebook.com/profile.php?id=61583205579168", // replace with your real page URL
-    icon: FaFacebookF,
-  }
+const socials = [
+  { label: "Instagram", href: business.instagram, icon: FaInstagram },
+  { label: "Facebook", href: business.facebook, icon: FaFacebookF },
+  { label: "WhatsApp", href: business.whatsapp, icon: FaWhatsapp },
 ];
 
-const quickLinks = [
-  { name: "About", href: "/about" },
-  { name: "Services", href: "/services" },
-  { name: "Contact", href: "/contact" },
-  { name: "Support", href: "/support" },
-  { name: "Terms", href: "/terms" },
-  { name: "Privacy", href: "/privacy" },
-];
+export default function Footer({ division }: { division: Division }) {
+  const isFTTH = division === "ftth";
+  return (
+    <footer className="site-footer">
+      <div className="shell">
+        <div className="footer-callout" data-reveal="left">
+          <div>
+            <h2>{isFTTH ? "Planning a fiber rollout?" : "Have an IT project in mind?"}</h2>
+            <p>{isFTTH ? "Share your bill of materials, quantities and target date." : "Tell us what you need to build, upgrade or keep running."}</p>
+          </div>
+          <Link className="button footer-cta" to={contactPath(isFTTH ? fiberProcurement : "IT Services")}>
+            {isFTTH ? "Request a project quote" : "Tell us about your project"}
+          </Link>
+        </div>
 
-export default function Footer() {
-      return (
-        <footer className="relative w-full bg-white dark:bg-gray-900 border-t border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300">
-          {/* Faded background logo */}
-          <img
-            src="/logonit.png"
-            alt=""
-            aria-hidden="true"
-            className="absolute inset-0 w-full h-full object-contain opacity-10 pointer-events-none p-10"
-          />
-    
-          <div className="relative max-w-7xl mx-auto px-6 py-12 grid grid-cols-1 md:grid-cols-4 gap-8">
-            {/* Brand + description */}
-            <div className="flex flex-col gap-4">
-              <div className="flex items-center gap-2">
-                <span className="text-2xl font-bold text-indigo-600">Nice IT Solution</span>
-                <span className="text-xl text-gray-400">.</span>
-              </div>
-              <p className="text-sm">
-                Delivering reliable fiber connectivity, full-spectrum IT solutions, and modern web infrastructure to power businesses and homes.
-              </p>
-              <div className="flex gap-3">
-                {social.map((s) => {
-                  const Icon = s.icon;
-                  return (
-                    <a
-                      key={s.name}
-                      href={s.href}
-                      aria-label={s.name}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="p-2 rounded-full bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-200 hover:bg-indigo-600 hover:text-white transition flex items-center justify-center"
-                    >
-                      <Icon className="w-4 h-4" />
-                    </a>
-                  );
-                })}
-              </div>
-            </div>
-    
-            {/* Quick links */}
-            <div>
-              <h3 className="text-lg font-semibold mb-3">Quick Links</h3>
-              <div className="flex flex-col gap-2">
-                {quickLinks.slice(0, 3).map((l) => (
-                  <a
-                    key={l.name}
-                    href={l.href}
-                    className="text-sm hover:text-indigo-600 dark:hover:text-indigo-400 transition"
-                  >
-                    {l.name}
-                  </a>
-                ))}
-              </div>
-              <div className="mt-4 flex flex-col gap-2">
-                {quickLinks.slice(3).map((l) => (
-                  <a
-                    key={l.name}
-                    href={l.href}
-                    className="text-sm hover:text-indigo-600 dark:hover:text-indigo-400 transition"
-                  >
-                    {l.name}
-                  </a>
-                ))}
-              </div>
-            </div>
-    
-            {/* Contact Info */}
-            <div>
-              <h3 className="text-lg font-semibold mb-3">Contact</h3>
-              <div className="flex flex-col gap-3 text-sm">
-                <div className="flex items-start gap-2">
-                  <FaMapMarkerAlt className="mt-1 w-4 h-4 text-indigo-600" />
-                  <div>Shanti Path, Tilottama-5, Rupandehi,Nepal</div>
-                </div>
-                <div className="flex items-center gap-2">
-                  <FaPhoneAlt className="w-4 h-4 text-indigo-600" />
-                  <div>
-                    <a href="tel:+9779857073266" className="hover:underline">
-                      +977 9857073266
-                    </a>
-                  </div>
-                </div>
-                <div className="flex items-center gap-2">
-                  <BsTelephone className="w-4 h-4 text-indigo-600" />
-                  <div>
-                    <a href="tel:+97771561550" className="hover:underline">
-                      +977 71561550
-                    </a>
-                  </div>
-                </div>
-                <div className="flex items-center gap-2">
-                  <FaEnvelope className="w-4 h-4 text-indigo-600" />
-                  <div>
-                    <a href="mailto:niceitsolutionpl@gmail.com" className="hover:underline">
-                      info@niceitsolution.com
-                    </a>
-                  </div>
-                </div>
-                <div className="flex items-center gap-2">
-                  <FaClock className="w-4 h-4 text-indigo-600" />
-                  <div>Opening Hours: Sun–Fri, 09:00 AM – 07:00 PM</div>
-                </div>
-              </div>
-            </div>
-    
-            {/* Why Choose Us */}
-            <div className="flex flex-col">
-              <h3 className="text-lg font-semibold mb-3">Why Choose Us</h3>
-              <p className="text-sm">
-                Trusted by businesses for dependable infrastructure, proactive support,
-                and scalable IT solutions tailored to Nepal’s growing digital needs.
-              </p>
+        <div className="footer-grid" data-reveal-group>
+          <div className="footer-brand" data-reveal="up">
+            <Brand />
+            <p>IT services and fiber networking equipment from Tilottama, Rupandehi.</p>
+            <div className="social-links">
+              {socials.map(({ label, href, icon: Icon }) => (
+                <a className="icon-button" key={label} href={href} aria-label={label} target="_blank" rel="noreferrer">
+                  <Icon size={17} aria-hidden="true" />
+                </a>
+              ))}
             </div>
           </div>
-    
-          {/* bottom bar */}
-          <div className="border-t border-gray-200 dark:border-gray-700 mt-6">
-            <div className="max-w-7xl mx-auto px-6 py-4 flex flex-col md:flex-row justify-center items-center text-xs gap-4">
-              <div>
-                © {new Date().getFullYear()} Nice IT Solution. All rights reserved.
-              </div>
-            </div>
-          </div>
-        </footer>
-      );
-    }
-    
+          <nav aria-label="Footer navigation" className="footer-links" data-reveal="up">
+            <h2>Explore</h2>
+            <Link to={paths.home}>Home</Link>
+            <Link to={paths.services}>Services</Link>
+            <Link to={paths.about}>About us</Link>
+            <Link to={paths.contact}>Contact</Link>
+          </nav>
+          <nav aria-label="Popular service links" className="footer-links" data-reveal="up">
+            <h2>{isFTTH ? "Fiber resources" : "Popular services"}</h2>
+            {isFTTH ? <>
+              <Link to={fiberCatalogPath()}>Product catalog</Link>
+              <Link to={`${paths.services}?catalog=ftth#fiber-planning`}>Plan a rollout</Link>
+              <Link to={`${paths.services}?catalog=ftth#faq`}>Ordering questions</Link>
+            </> : <>
+              <Link to={`${paths.services}#web-development`}>Web development</Link>
+              <Link to={`${paths.services}#networking-it-support`}>Networking &amp; IT support</Link>
+              <Link to={`${paths.services}#ip-camera-installation`}>IP camera installation</Link>
+            </>}
+          </nav>
+          <address className="footer-links" data-reveal="up">
+            <h2>Visit or contact us</h2>
+            <a href={mapUrl} target="_blank" rel="noreferrer"><MapPin size={16} aria-hidden="true" />{business.address}</a>
+            <a href={`tel:${business.mobile.replaceAll(" ", "")}`}><Phone size={16} aria-hidden="true" />{business.mobile}</a>
+            <a href={`tel:${business.landline.replaceAll(" ", "")}`}><Phone size={16} aria-hidden="true" />{business.landline}</a>
+            <a href={`mailto:${business.publicEmail}`}><Mail size={16} aria-hidden="true" />{business.publicEmail}</a>
+            <span><Clock3 size={16} aria-hidden="true" />{business.hours}</span>
+          </address>
+        </div>
+
+        <div className="footer-watermark" data-reveal="up" aria-hidden="true">NICE IT SOLUTION</div>
+        <div className="footer-bottom">
+          <span>© {new Date().getFullYear()} {business.name}</span>
+          <a href="#top"><ChevronUp size={16} aria-hidden="true" /> Back to top</a>
+        </div>
+      </div>
+    </footer>
+  );
+}

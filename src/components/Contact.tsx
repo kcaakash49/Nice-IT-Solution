@@ -1,197 +1,134 @@
-import axios from "axios";
-import { useState } from "react";
-import { BsTelephone } from "react-icons/bs";
-import {
-  FaInstagram,
-  FaFacebookF,
-  FaWhatsapp,
-  FaEnvelope,
-  FaMapMarkerAlt,
-  FaPhoneAlt,
-  FaClock,
-} from "react-icons/fa";
-import { toast } from "sonner";
+import { Clock, Mail, MapPin, Phone } from "lucide-react";
+import { useState, type FormEvent } from "react";
+import { FaWhatsapp } from "react-icons/fa";
+import { useLoaderData, useSearchParams } from "react-router-dom";
+import type { Product } from "../content/products";
+import { fiberQuoteChecklist, itServices } from "../content/services";
+import { business, divisions, fiberProcurement, fiberService, mapUrl } from "../content/site";
 
-type ResponseType = {
-  message? : string;
-  errors?: any;
-  error?: string;
-  success?:boolean;
-}
-
-// Social links (reuse from footer)
-const social = [
-  {
-    name: "Instagram",
-    href: "https://instagram.com/yourbrand",
-    icon: FaInstagram,
-  },
-  {
-    name: "WhatsApp",
-    href: "https://wa.me/9779857073266",
-    icon: FaWhatsapp,
-  },
-  {
-    name: "Facebook",
-    href: "https://www.facebook.com/profile.php?id=61583205579168",
-    icon: FaFacebookF,
-  },
-];
-
-// Contact info
-const contactInfo = [
-  {
-    icon: FaMapMarkerAlt,
-    text: "Shanti Path, Tilottama-5, Rupandehi, Nepal",
-  },
-  {
-    icon: FaPhoneAlt,
-    text: "+977 9857073266",
-    href: "tel:+9779857073266",
-  },
-  {
-    icon: BsTelephone,
-    text: "+977 71561550",
-    href: "tel:+97771561550",
-  },
-  {
-    icon: FaEnvelope,
-    text: "niceitsolutionpl@gmail.com",
-    href: "mailto:niceitsolutionpl@gmail.com",
-  },
-  {
-    icon: FaClock,
-    text: "Opening Hours: Sun–Fri, 09:00 AM – 07:00 PM",
-  },
-];
+const previousNames: Record<string, string> = { "Patch Cable": "Fiber Patch Cord", "Drop Wire": "FTTH Drop Cable", Router: "Wi-Fi Routers", Switch: "Network Switches" };
 
 export default function ContactPage() {
-  const [form, setForm] = useState({ name: "", email: "", message: "" });
-  const [submitted, setSubmitted] = useState(false);
-
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    setForm({ ...form, [e.target.name]: e.target.value });
-  };
-
-  const handleSubmit = async(e: React.FormEvent) => {
-    e.preventDefault();
-    // Here you would integrate with your backend or form service
-    console.log("Form submitted:", form);
-    try {
-      const { data }: {data: ResponseType} = await axios.post(`${import.meta.env.VITE_BACKEND_URL}/mail/send-inquiry`, form);
-      console.log(data?.success);
-      if(data.success){
-        setSubmitted(true);
-        setForm({ name: "", email: "", message: "" })
-        toast.success(data.message || "Success!!!")
-      }
-    }catch(err){
-      console.error(err);
-      toast.error("Couldn't send message!!!");
-    }
-  };
+  const [params] = useSearchParams();
+  const products = useLoaderData<readonly Product[]>();
+  const topics = [
+    divisions.it.label,
+    ...itServices.map(({ title }) => title),
+    divisions.ftth.label,
+    fiberService,
+    fiberProcurement,
+    ...products.map(({ title }) => title),
+    "General inquiry",
+  ];
+  const rawTopic = params.get("topic");
+  const requestedTopic = rawTopic && (previousNames[rawTopic] ?? rawTopic);
+  const topic = topics.find((item) => item === requestedTopic) ?? "";
 
   return (
-    <div className="relative bg-white dark:bg-gray-900 text-gray-700 dark:text-gray-300 min-h-screen">
-      {/* Faded background logo */}
-      <img
-        src="/logonit.png"
-        alt=""
-        aria-hidden="true"
-        className="absolute inset-0 w-full h-full object-contain opacity-5 pointer-events-none"
-      />
-
-      <div className="relative max-w-7xl mx-auto px-6 py-16">
-        <h1 className="text-3xl sm:text-4xl font-extrabold text-indigo-600 mb-4">
-          Contact Us
-        </h1>
-        <p className="mb-12 text-gray-600 dark:text-gray-400 max-w-2xl">
-          Have questions, feedback, or need support? Reach out to us using the form below or through our contact information.
-        </p>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
-          {/* Contact Form */}
-          <div>
-            <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-              <input
-                type="text"
-                name="name"
-                value={form.name}
-                onChange={handleChange}
-                placeholder="Your Name"
-                required
-                className="px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-              />
-              <input
-                type="email"
-                name="email"
-                value={form.email}
-                onChange={handleChange}
-                placeholder="Your Email"
-                required
-                className="px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-              />
-              <textarea
-                name="message"
-                value={form.message}
-                onChange={handleChange}
-                placeholder="Your Message"
-                rows={6}
-                required
-                className="px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-none"
-              />
-              <button
-                type="submit"
-                className="w-max bg-indigo-600 text-white px-6 py-3 rounded-full font-medium hover:bg-indigo-500 transition"
-              >
-                Send Message
-              </button>
-              {submitted && <p className="text-green-500 mt-2">Message sent! We will get back to you soon.</p>}
-            </form>
-          </div>
-
-          {/* Contact Info + Socials */}
-          <div className="flex flex-col gap-6">
-            <h2 className="text-xl font-semibold mb-2">Our Contact Info</h2>
-            <div className="flex flex-col gap-3 text-sm">
-              {contactInfo.map((info, idx) => {
-                const Icon = info.icon;
-                return (
-                  <div key={idx} className="flex items-center gap-2">
-                    <Icon className="w-5 h-5 text-indigo-600" />
-                    {info.href ? (
-                      <a href={info.href} className="hover:underline">
-                        {info.text}
-                      </a>
-                    ) : (
-                      <span>{info.text}</span>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-
-            <h2 className="text-xl font-semibold mt-6 mb-2">Follow Us</h2>
-            <div className="flex gap-3">
-              {social.map((s) => {
-                const Icon = s.icon;
-                return (
-                  <a
-                    key={s.name}
-                    href={s.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={s.name}
-                    className="p-3 rounded-full bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-200 hover:bg-indigo-600 hover:text-white transition flex items-center justify-center"
-                  >
-                    <Icon className="w-4 h-4" />
-                  </a>
-                );
-              })}
-            </div>
-          </div>
-        </div>
+    <div className="shell inner-page contact-page">
+      <div className="page-heading" data-reveal="left">
+        <p className="eyebrow">Contact Nice IT Solution</p>
+        <h1>Tell us what you need.</h1>
+        <p>Bring a project idea, an equipment list, or an issue you want to solve. We’ll use those details to make the first conversation more useful.</p>
       </div>
+      <div className="contact-grid" data-reveal-group>
+        <InquiryForm key={topic} topic={topic} topics={topics} products={products} />
+        <aside className="contact-info" data-reveal="right" aria-labelledby="contact-info-title">
+          <h2 id="contact-info-title">Contact details</h2>
+          <address>
+            <div className="contact-detail">
+              <span className="contact-icon"><MapPin size={20} aria-hidden="true" /></span>
+              <div>
+                <h3>Visit us</h3>
+                <p>{business.address}</p>
+                <a href={mapUrl} target="_blank" rel="noreferrer">Get directions</a>
+              </div>
+            </div>
+            <div className="contact-detail">
+              <span className="contact-icon"><Phone size={20} aria-hidden="true" /></span>
+              <div>
+                <h3>Call us</h3>
+                <a href={`tel:${business.mobile.replaceAll(" ", "")}`}>{business.mobile}</a>
+                <a href={`tel:${business.landline.replaceAll(" ", "")}`}>{business.landline}</a>
+              </div>
+            </div>
+            <div className="contact-detail">
+              <span className="contact-icon"><Mail size={20} aria-hidden="true" /></span>
+              <div>
+                <h3>Email us</h3>
+                <a href={`mailto:${business.email}`}>{business.email}</a>
+                <a href={`mailto:${business.publicEmail}`}>{business.publicEmail}</a>
+              </div>
+            </div>
+            <div className="contact-detail">
+              <span className="contact-icon"><Clock size={20} aria-hidden="true" /></span>
+              <div><h3>Opening hours</h3><p>{business.hours}</p></div>
+            </div>
+          </address>
+          <a className="button button-outline" href={business.whatsapp} target="_blank" rel="noreferrer">
+            <FaWhatsapp size={18} aria-hidden="true" /> Chat on WhatsApp
+          </a>
+        </aside>
+      </div>
+      <section className="contact-prep">
+        <div className="section-heading" data-reveal="left"><h2>What to share with us.</h2></div>
+        <div className="about-links" data-reveal-group>
+          <article data-reveal="left"><h3>For an IT project</h3><p>Tell us who will use the system, what you want it to do, whether you have anything in place today and when you need it.</p></article>
+          <article data-reveal="right"><h3>For fiber equipment</h3><p>Send part numbers or required specifications, quantities, project location and target date. Mention any existing equipment it needs to work with.</p></article>
+        </div>
+      </section>
     </div>
+  );
+}
+
+function InquiryForm({ topic, topics, products }: { topic: string; topics: string[]; products: readonly Product[] }) {
+  const [selected, setSelected] = useState(topic);
+  const service = itServices.find(({ title }) => title === selected);
+  const product = products.find(({ title }) => title === selected);
+  const requirements = product?.specify ?? (selected === fiberProcurement ? fiberQuoteChecklist : []);
+
+  function prepareInquiry(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    const selectedTopic = String(data.get("topic"));
+    const subject = `Inquiry about ${selectedTopic}`;
+    const message = `Hello Nice IT Solution,\n\nTopic: ${selectedTopic}\n\n${data.get("message")}\n\nName: ${data.get("name")}\nEmail: ${data.get("email")}`;
+    const submitter = (event.nativeEvent as SubmitEvent).submitter;
+
+    if (submitter?.getAttribute("value") === "whatsapp") {
+      window.open(`${business.whatsapp}?text=${encodeURIComponent(message)}`, "_blank", "noopener,noreferrer");
+    } else {
+      window.location.href = `mailto:${business.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(message)}`;
+    }
+  }
+
+  return (
+    <form className="inquiry-form" data-reveal="left" onSubmit={prepareInquiry} aria-labelledby="inquiry-title">
+      <h2 id="inquiry-title">Start an inquiry</h2>
+      <div className="form-row">
+        <label>Your name<input name="name" autoComplete="name" placeholder="Full name" required maxLength={100} /></label>
+        <label>Email address<input name="email" type="email" autoComplete="email" placeholder="you@example.com" required maxLength={254} /></label>
+      </div>
+      <label>
+        What can we help with?
+        <select name="topic" value={selected} onChange={(event) => setSelected(event.target.value)} required>
+          <option value="" disabled>Select a topic</option>
+          {topics.map((item) => <option key={item}>{item}</option>)}
+        </select>
+      </label>
+      {(service || requirements.length > 0) && <div className="inquiry-guidance" id="inquiry-guidance">
+        <p>{service?.brief ?? "Include these details if you have them."}</p>
+        {requirements.length > 0 && <ul>{requirements.map((item) => <li key={item}>{item}</li>)}</ul>}
+      </div>}
+      <label>
+        Your message
+        <textarea aria-describedby={service || requirements.length > 0 ? "inquiry-guidance" : undefined} name="message" placeholder="Tell us what you’re looking for." rows={5} required maxLength={2000} />
+      </label>
+      <div className="form-actions">
+        <button className="button button-primary" type="submit" value="email"><Mail size={18} aria-hidden="true" /> Open email draft</button>
+        <button className="button button-outline" type="submit" value="whatsapp"><FaWhatsapp size={18} aria-hidden="true" /> Open WhatsApp</button>
+      </div>
+      <p className="form-hint">Review and send the message in your email app or in WhatsApp.</p>
+    </form>
   );
 }

@@ -1,33 +1,25 @@
-import { useState, useEffect } from "react";
-
-const getInitialMode = () => {
-  const stored = localStorage.getItem("theme");
-  if (stored === "dark") return true;
-  if (stored === "light") return false;
-  // fallback to system
-  return window.matchMedia("(prefers-color-scheme: dark)").matches;
-};
+import { Moon, Sun } from "lucide-react";
+import { useState } from "react";
 
 export default function ThemeToggle() {
-  const [isDarkMode, setDarkMode] = useState(getInitialMode);
+  const [dark, setDark] = useState(() => document.documentElement.classList.contains("dark"));
+  const label = dark ? "Switch to light theme" : "Switch to dark theme";
 
-  useEffect(() => {
-    if (isDarkMode) {
-      document.documentElement.classList.add("dark");
-      localStorage.setItem("theme", "dark");
-    } else {
-      document.documentElement.classList.remove("dark");
-      localStorage.setItem("theme", "light");
+  function toggleTheme() {
+    const nextDark = !dark;
+    document.documentElement.classList.toggle("dark", nextDark);
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", nextDark ? "#141729" : "#fcfcff");
+    setDark(nextDark);
+    try {
+      localStorage.setItem("theme", nextDark ? "dark" : "light");
+    } catch {
+      // The selected theme still applies to the current page.
     }
-  }, [isDarkMode]);
+  }
 
   return (
-    <button
-      onClick={() => setDarkMode(d => !d)}
-      className=" ml-2 p-2 rounded bg-gray-200 dark:bg-gray-700"
-      aria-label="Toggle dark mode"
-    >
-      {isDarkMode ? "🌙" : "☀️"}
+    <button className="icon-button theme-toggle" type="button" onClick={toggleTheme} aria-label={label} title={label}>
+      {dark ? <Sun size={19} aria-hidden="true" /> : <Moon size={18} aria-hidden="true" />}
     </button>
   );
 }

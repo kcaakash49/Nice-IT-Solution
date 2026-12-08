@@ -16,6 +16,7 @@
     "jsx": "react-jsx",
 
     "types": [],
+
     /* Linting */
     "strict": true,
     "noUnusedLocals": false,
@@ -24,5 +25,5 @@
     "noFallthroughCasesInSwitch": true,
     "noUncheckedSideEffectImports": true
   },
-  "include": ["src", "src/components/ServiceInfoCarousel.tsx"]
+  "include": ["src"]
 }
