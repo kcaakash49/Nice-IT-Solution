@@ -1,9 +1,12 @@
 import { Network, SquareCode } from "lucide-react";
 import { paths } from "../router/paths";
 
+// Center of the full Plus Code 7MV5JFH9+HJM for the Tilottama address below.
+const mapCoordinates = "27.6289625,83.469046875";
+
 export const business = {
   name: "Nice IT Solution",
-  address: "Shanti Path, Tilottama-5, Rupandehi, Nepal",
+  address: "JFH9+HJM, 32903 Shanti Path, Tilottama, Lumbini Province 32903",
   mobile: "+977 9857073266",
   landline: "+977 71561550",
   email: "niceitsolutionpl@gmail.com",
@@ -14,7 +17,7 @@ export const business = {
   facebook: "https://www.facebook.com/profile.php?id=61583205579168",
 };
 
-export const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(business.address)}`;
+export const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapCoordinates)}`;
 
 export const divisions = {
   it: {

@@ -5,8 +5,7 @@ import ThemeToggle from "./ThemeToggle";
 export function Brand() {
   return (
     <Link className="brand" to={paths.home} aria-label="Nice IT Solution home">
-      <span className="brand-mark" aria-hidden="true"><img src="/logonit.png" alt="" /></span>
-      <span>Nice<span className="brand-emphasis"> IT Solution</span></span>
+      <img src="/logo.svg" width={2735} height={479} alt="" />
     </Link>
   );
 }

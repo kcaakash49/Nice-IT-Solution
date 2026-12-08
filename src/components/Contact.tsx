@@ -41,7 +41,7 @@ export default function ContactPage() {
               <div>
                 <h3>Visit us</h3>
                 <p>{business.address}</p>
-                <a href={mapUrl} target="_blank" rel="noreferrer">Get directions</a>
+                <a href={mapUrl} target="_blank" rel="noreferrer">View on Google Maps</a>
               </div>
             </div>
             <div className="contact-detail">
